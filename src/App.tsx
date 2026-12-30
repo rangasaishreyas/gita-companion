@@ -2,9 +2,11 @@ import { useEffect } from 'react';
 import { HashRouter, Route, Routes } from 'react-router-dom';
 import { TabBar } from './components/TabBar';
 import { ToastHost } from './components/Toast';
+import { AudioProvider, AudioBar } from './components/AudioPlayer';
 import { Home } from './screens/Home';
 import { ChapterList, ChapterScreen } from './screens/Read';
 import { VerseScreen } from './screens/Verse';
+import { ExploreScreen } from './screens/Explore';
 import { JournalList, JournalEditor } from './screens/Journal';
 import { Library } from './screens/Library';
 import { ProgressScreen } from './screens/Progress';
@@ -32,6 +34,7 @@ export default function App() {
   useTheme();
   return (
     <HashRouter>
+      <AudioProvider>
       <CollabProvider>
       <div className="app">
         <Routes>
@@ -39,6 +42,8 @@ export default function App() {
           <Route path="/read" element={<ChapterList />} />
           <Route path="/read/:c" element={<ChapterScreen />} />
           <Route path="/read/:c/:v" element={<VerseScreen />} />
+          <Route path="/explore" element={<ExploreScreen />} />
+          <Route path="/explore/:section" element={<ExploreScreen />} />
           <Route path="/journal" element={<JournalList />} />
           <Route path="/journal/:id" element={<JournalEditor />} />
           <Route path="/library" element={<Library />} />
@@ -50,11 +55,13 @@ export default function App() {
           <Route path="*" element={<Home />} />
         </Routes>
       </div>
+      <AudioBar />
       <PresenceBar />
       <CursorLayer />
       <TabBar />
       <ToastHost />
       </CollabProvider>
+      </AudioProvider>
     </HashRouter>
   );
 }

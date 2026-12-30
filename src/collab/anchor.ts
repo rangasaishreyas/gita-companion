@@ -14,7 +14,11 @@ const selectorFor = (key: string) =>
   key.startsWith('h:') ? `[data-hl-source="${CSS.escape(key.slice(2))}"]` : `[data-anchor="${CSS.escape(key.slice(2))}"]`;
 
 function elementFor(key: string, idx: number): Element | null {
-  return document.querySelectorAll(selectorFor(key))[idx] ?? null;
+  try {
+    return document.querySelectorAll(selectorFor(key))[idx] ?? null;
+  } catch {
+    return null;
+  }
 }
 function indexOf(el: Element, key: string) {
   return Array.prototype.indexOf.call(document.querySelectorAll(selectorFor(key)), el);
@@ -25,15 +29,21 @@ export function anchorAt(target: EventTarget | null, x: number, y: number): Anch
   if (el) {
     const r = el.getBoundingClientRect();
     const key = keyOf(el);
-    if (r.width > 0 && r.height > 0) return { key, idx: indexOf(el, key), fx: (x - r.left) / r.width, fy: (y - r.top) / r.height };
+    if (r.width > 0 && r.height > 0) {
+      return { key, idx: indexOf(el, key), fx: (x - r.left) / r.width, fy: (y - r.top) / r.height };
+    }
   }
-  const h = document.documentElement.scrollHeight;
-  return { key: 'page', idx: 0, fx: x / window.innerWidth, fy: (y + window.scrollY) / h };
+  const w = Math.max(1, window.innerWidth);
+  const h = Math.max(1, document.documentElement.scrollHeight);
+  return { key: 'page', idx: 0, fx: x / w, fy: (y + window.scrollY) / h };
 }
 
 /** Viewport coordinates for a shared position, or null if that content isn't on screen here. */
 export function resolveAnchor(p: AnchorPos): { x: number; y: number } | null {
-  if (p.key === 'page') return { x: p.fx * window.innerWidth, y: p.fy * document.documentElement.scrollHeight - window.scrollY };
+  if (!isFinite(p.fx) || !isFinite(p.fy)) return null;
+  if (p.key === 'page') {
+    return { x: p.fx * window.innerWidth, y: p.fy * document.documentElement.scrollHeight - window.scrollY };
+  }
   const el = elementFor(p.key, p.idx);
   if (!el) return null;
   const r = el.getBoundingClientRect();
@@ -64,14 +74,20 @@ export function currentSelection(): SelPos | null {
 /** Client rects covering [start, end) characters of a block's text. */
 export function selectionRects(s: SelPos): DOMRect[] {
   const box = elementFor(s.key, s.idx);
-  if (!box) return [];
+  if (!box || s.start < 0 || s.end <= s.start) return [];
   const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
   let pos = 0, started = false;
   for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
     const len = n.data.length;
-    if (!started && s.start < pos + len) { range.setStart(n, s.start - pos); started = true; }
-    if (started && s.end <= pos + len) { range.setEnd(n, s.end - pos); return Array.from(range.getClientRects()); }
+    if (!started && s.start < pos + len) {
+      range.setStart(n, s.start - pos);
+      started = true;
+    }
+    if (started && s.end <= pos + len) {
+      range.setEnd(n, s.end - pos);
+      return Array.from(range.getClientRects());
+    }
     pos += len;
   }
   return [];

@@ -26,8 +26,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // app shell + verse/translation data precached (~2 MB); commentaries cached as they're opened
-        globPatterns: ['**/*.{js,css,html,svg,png}', 'data/index.json', 'data/chapters/*.json'],
+        // app shell + verse/translation/extras data precached (~2.5 MB); commentaries cached as they're opened
+        globPatterns: ['**/*.{js,css,html,svg,png}', 'data/index.json', 'data/extras.json', 'data/chapters/*.json'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         runtimeCaching: [
           { urlPattern: /\/data\/commentary\/.*\.json$/, handler: 'CacheFirst', options: { cacheName: 'commentary', expiration: { maxEntries: 30 } } },

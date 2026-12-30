@@ -110,10 +110,10 @@ export interface Settings {
   autoMarkRead: boolean;
 }
 export const defaultSettings: Settings = {
-  theme: 'system', systemLight: 'saffron', systemDark: 'night', customThemes: [],
-  collabName: '', collabColor: '#e4572e', showCursors: true, shareCursor: true,
+  theme: 'system', systemLight: 'marigold', systemDark: 'vrindavan', customThemes: [],
+  collabName: '', collabColor: '#ea580c', showCursors: true, shareCursor: true,
   fontScale: 1, showTranslit: true, showWordMeanings: false,
-  defaultTranslator: '16:english', pinnedTranslators: ['16:english', '19:english', '1:hindi'],
+  defaultTranslator: '16:english', pinnedTranslators: ['16:english', 'vs-prabhu:english', '19:english', '1:hindi'],
   commentaryLangs: ['english', 'hindi', 'sanskrit'], autoMarkRead: true, lastCommentator: 'vs-sankar:english',
 };
 export function useSettings(): Settings {
